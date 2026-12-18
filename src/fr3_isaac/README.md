@@ -3,7 +3,7 @@
 Build and source the simulation package:
 
 ```bash
-cd ~/fr3-isaac-lab
+cd ~/ROL-RM
 source /opt/ros/jazzy/setup.bash
 colcon build --symlink-install --packages-up-to fr3_isaac
 source install/setup.bash

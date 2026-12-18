@@ -1,4 +1,8 @@
-# FR3 Isaac Lab · RGB-only tabletop manipulation
+<h1 align="center">ROL-RM</h1>
+
+<h3 align="center">
+  RGB-Only Object Localisation for Robotic Manipulation
+</h3>
 
 A Franka FR3 finds and lifts a requested object in NVIDIA Isaac Sim using one wrist RGB camera. Given the plate elevation and the object's shape, it estimates the object's **3D centre in world coordinates** and uses that estimate to guide a top-down grasp.
 
@@ -58,8 +62,8 @@ Use **Ubuntu 24.04**, **ROS 2 Jazzy Desktop** and **Isaac Sim 6.1 standalone** w
 sudo apt update
 sudo apt install git git-lfs curl ros-dev-tools python3-venv
 git lfs install
-git clone https://github.com/fshamsfakhr/fr3-isaac-lab.git
-cd fr3-isaac-lab
+git clone https://github.com/fshamsfakhr/ROL-RM.git
+cd ROL-RM
 git lfs pull
 
 source /opt/ros/jazzy/setup.bash
