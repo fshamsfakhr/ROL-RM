@@ -1,0 +1,55 @@
+#!/usr/bin/env python3
+"""Start the FR3 simulator, move the arm or query the gripper."""
+import argparse
+import math
+from pathlib import Path
+import sys
+
+# Isaac starts with an isolated Python path. Keep the installed executable
+# path intact even when colcon links this file back into the source tree.
+sys.path.insert(0, str(Path(__file__).absolute().parents[1]))
+
+from isaac_bringup.config import package_root
+from isaac_bringup.constants import ARM_CONTROLLERS
+from isaac_bringup.runtime import Runtime
+from isaac_bringup.startup import execute, gripper_target
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest="command", required=True)
+    bringup = sub.add_parser("bringup", help="Open Isaac Sim and start the FR3 scene")
+    bringup.add_argument("--config", default=package_root() / "config/bringup.yaml")
+    bringup.add_argument("--realsense-camera-pose", choices=("optimal", "optimal2"), default="optimal")
+    bringup.add_argument("--controller", choices=ARM_CONTROLLERS, default="effort")
+    bringup.add_argument("--run-seconds", type=float, help="Exit after this many seconds following startup")
+    move = sub.add_parser("move", help="Move all seven arm joints and optionally the gripper")
+    move.add_argument("q", type=float, nargs=7, help="Joint angles in radians")
+    move.add_argument("--gripper", type=gripper_target, help="open, close or width in metres")
+    move.add_argument("--controller", choices=("effort", "position"), default="effort")
+    move.add_argument("--seconds", type=float)
+    grip = sub.add_parser("gripper", help="Read or change the gripper opening")
+    grip.add_argument("target", nargs="?", default="state", help="state, open, close or width in metres")
+    grip.add_argument("--seconds", type=float, default=5.)
+    args = parser.parse_args()
+    if args.command == "gripper" and args.target != "state":
+        try:
+            args.target = gripper_target(args.target)
+        except argparse.ArgumentTypeError as error:
+            parser.error(str(error))
+    try:
+        if args.command == "bringup":
+            if args.run_seconds is not None and not 0 < args.run_seconds < math.inf:
+                parser.error("--run-seconds must be finite and positive")
+            Runtime(args).run()
+        else:
+            execute(args)
+    except KeyboardInterrupt:
+        return 130
+    except (RuntimeError, TimeoutError, ValueError, OSError, ImportError, KeyError) as error:
+        parser.exit(1, f"Error: {error}\n")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

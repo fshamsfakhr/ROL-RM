@@ -1,42 +1,19 @@
-# Heights are measured up from the resting surface. Profiles use [height, radius] in metres.
-# Grasp height locates the center of the FR3's 18.5 mm pads. Force is per finger.
+# Integrated launch supplies local model geometry and labels from the scene assets.
+# For independent use, supply a surface or manual profile under objects.
 default_object: tea_cup
+# Match the top of the support in the scene. These values do not move the USD plate.
 plate_top_z_m: 0.001824
-objects:
-  tea_cup:
-    detector_classes: [tea_cup, cup]
-    box_center_to_axis_m: [-0.0085505225, 0, 0]  # Handle-inclusive simulator box, local coordinates.
-    height_m: 0.091960
-    profile_m: [[0, 0.022325], [0.005412596, 0.026410], [0.010825191, 0.030020],
-                [0.021650383, 0.0344375], [0.032475574, 0.036480], [0.043300765, 0.037430],
-                [0.064951148, 0.038], [0.089849088, 0.037810], [0.091960, 0.035435]]
-    grasp_height_m: 0.079960  # Straight ceramic wall, 12 mm below the rim.
-    grasp_force_n: 20
-    physics: {mass_kg: 0.20, static_friction: 0.5, dynamic_friction: 0.5}
-  red_apple:
-    detector_classes: [red_apple, apple]
-    height_m: 0.09805
-    profile_m: [[0, 0.0175], [0.005, 0.027], [0.015, 0.0345], [0.025, 0.039],
-                [0.040, 0.0420], [0.055, 0.0403], [0.065, 0.0365], [0.075, 0.0312],
-                [0.081, 0.0263], [0.085, 0.016], [0.09805, 0.013]]
-    grasp_height_m: 0.064  # Upper shoulder below the thin stem, above the wide equator.
-    grasp_force_n: 12
-    physics: {mass_kg: 0.18, static_friction: 0.85, dynamic_friction: 0.75}
-  orange_fruit:
-    detector_classes: [orange_fruit, orange]
-    height_m: 0.07840
-    profile_m: [[0, 0.006], [0.005, 0.020], [0.015, 0.0305], [0.025, 0.0362],
-                [0.039, 0.0388], [0.050, 0.0366], [0.060, 0.0318], [0.070, 0.023],
-                [0.075, 0.016], [0.07840, 0.006]]
-    grasp_height_m: 0.055  # Upper rind where the pads have opposing purchase.
-    grasp_force_n: 12
-    physics: {mass_kg: 0.16, static_friction: 0.9, dynamic_friction: 0.8}
-  soap_dispenser:
-    detector_classes: [soap_dispenser, bottle]
-    height_m: 0.07835
-    profile_m: [[0, 0.0235], [0.007, 0.0278], [0.016, 0.0278], [0.036, 0.0248],
-                [0.049, 0.023], [0.052, 0.0146], [0.061, 0.0146], [0.064, 0.006],
-                [0.067, 0.0145], [0.072, 0.0145], [0.07835, 0.014]]
-    grasp_height_m: 0.069  # Rigid pump head on the single-body dispenser model.
-    grasp_force_n: 15
-    physics: {mass_kg: 0.24, static_friction: 0.75, dynamic_friction: 0.65}
+workspace:
+  center_xy_m: [0.36905, -0.06544]
+  half_size_m: 0.225  # Half the side length of the square search area.
+  # Absolute finger marker heights in the world frame, in metres.
+  survey_z_m: 0.635
+  verify_z_m: 0.45
+  hover_z_m: 0.12  # Minimum finger marker height in world metres.
+  hover_clearance_m: 0.03  # Extra space above each model before descent.
+  marker_offset_m: 0.02
+  min_x_m: 0.16
+  min_y_m: -0.65
+  max_y_m: 0.18
+  reach_m: 0.72
+objects: {}

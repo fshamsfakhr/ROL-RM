@@ -1,0 +1,225 @@
+{
+  "simulator": "NVIDIA Isaac Sim 6.1.0",
+  "robot": "Franka FR3",
+  "action": "/object_tracking",
+  "detector": "yoloe-26s-seg.pt",
+  "text_encoder": "mobileclip2_b.ts",
+  "display": false,
+  "units": "metres in world coordinates unless otherwise stated",
+  "evaluation": "A separate observer sampled the TCP and object bounding box centres before each goal and one wall-clock second after its result. Lift is the change in the object centre Z. The cup pose refers to its body axis, excluding its handle.",
+  "runs": {
+    "track_and_hover": [
+      "MustardBottle",
+      "soap",
+      "apple",
+      "orange",
+      "cup",
+      "banana"
+    ],
+    "pick": [
+      "soap",
+      "orange",
+      "cup",
+      "apple",
+      "banana",
+      "MustardBottle"
+    ]
+  },
+  "tracker_subscriptions": [
+    "/fr3/cartesian_impedance/current_pose",
+    "/fr3_realsense_camera/color/camera_info",
+    "/fr3_realsense_camera/color/image_raw",
+    "/target_following/manual_override",
+    "/target_following/target_pose",
+    "/tf",
+    "/tf_static"
+  ],
+  "objects": {
+    "MustardBottle": {
+      "profile": "MustardBottle",
+      "prompts": [
+        "mustard bottle"
+      ],
+      "generated_grasp": {
+        "height_above_plate_mm": 164.99,
+        "local_xy_offset_mm": [
+          0.56,
+          0.91
+        ],
+        "local_closing_axis_deg": 0.0
+      },
+      "hover": "Tracking complete. Hovering above MustardBottle.",
+      "hover_estimate": [
+        0.53046,
+        -0.084549,
+        0.097528
+      ],
+      "requested_tcp_z": 0.243232,
+      "measured_tcp_z": 0.244188,
+      "pick": "Picked and lifted MustardBottle.",
+      "pick_estimate": [
+        0.53087,
+        -0.083419,
+        0.097528
+      ],
+      "z_before": 0.097554,
+      "z_after": 0.197345,
+      "lift_mm": 99.79
+    },
+    "soap": {
+      "profile": "soap_dispenser",
+      "prompts": [
+        "brown bottle"
+      ],
+      "generated_grasp": {
+        "height_above_plate_mm": 69.35,
+        "local_xy_offset_mm": [
+          0.0,
+          0.0
+        ],
+        "local_closing_axis_deg": null
+      },
+      "hover": "Tracking complete. Hovering above soap_dispenser.",
+      "hover_estimate": [
+        0.51275,
+        0.07022,
+        0.041
+      ],
+      "requested_tcp_z": 0.14,
+      "measured_tcp_z": 0.141652,
+      "pick": "Picked and lifted soap_dispenser.",
+      "pick_estimate": [
+        0.512561,
+        0.070165,
+        0.041
+      ],
+      "z_before": 0.040972,
+      "z_after": 0.139908,
+      "lift_mm": 98.94
+    },
+    "apple": {
+      "profile": "red_apple",
+      "prompts": [
+        "apple"
+      ],
+      "generated_grasp": {
+        "height_above_plate_mm": 67.05,
+        "local_xy_offset_mm": [
+          0.0,
+          0.0
+        ],
+        "local_closing_axis_deg": null
+      },
+      "hover": "Tracking complete. Hovering above red_apple.",
+      "hover_estimate": [
+        0.318539,
+        0.071842,
+        0.050849
+      ],
+      "requested_tcp_z": 0.149874,
+      "measured_tcp_z": 0.151421,
+      "pick": "Picked and lifted red_apple.",
+      "pick_estimate": [
+        0.319986,
+        0.071697,
+        0.050849
+      ],
+      "z_before": 0.048785,
+      "z_after": 0.149078,
+      "lift_mm": 100.29
+    },
+    "orange": {
+      "profile": "orange_fruit",
+      "prompts": [
+        "orange"
+      ],
+      "generated_grasp": {
+        "height_above_plate_mm": 54.47,
+        "local_xy_offset_mm": [
+          0.0,
+          0.0
+        ],
+        "local_closing_axis_deg": null
+      },
+      "hover": "Tracking complete. Hovering above orange_fruit.",
+      "hover_estimate": [
+        0.25764,
+        -0.166733,
+        0.041024
+      ],
+      "requested_tcp_z": 0.14,
+      "measured_tcp_z": 0.140416,
+      "pick": "Picked and lifted orange_fruit.",
+      "pick_estimate": [
+        0.257693,
+        -0.167091,
+        0.041024
+      ],
+      "z_before": 0.036865,
+      "z_after": 0.137044,
+      "lift_mm": 100.18
+    },
+    "cup": {
+      "profile": "tea_cup",
+      "prompts": [
+        "cup"
+      ],
+      "generated_grasp": {
+        "height_above_plate_mm": 80.31,
+        "local_xy_offset_mm": [
+          0.0,
+          0.0
+        ],
+        "local_closing_axis_deg": null
+      },
+      "hover": "Tracking complete. Hovering above tea_cup.",
+      "hover_estimate": [
+        0.475893,
+        -0.218966,
+        0.047805
+      ],
+      "requested_tcp_z": 0.143786,
+      "measured_tcp_z": 0.14537,
+      "pick": "Picked and lifted tea_cup.",
+      "pick_estimate": [
+        0.476463,
+        -0.219193,
+        0.047805
+      ],
+      "z_before": 0.047805,
+      "z_after": 0.148055,
+      "lift_mm": 100.25
+    },
+    "banana": {
+      "profile": "banana",
+      "prompts": [
+        "banana"
+      ],
+      "generated_grasp": {
+        "height_above_plate_mm": 19.46,
+        "local_xy_offset_mm": [
+          -29.1,
+          14.74
+        ],
+        "local_closing_axis_deg": -15.0
+      },
+      "hover": "Tracking complete. Hovering above banana.",
+      "hover_estimate": [
+        0.38977,
+        -0.059753,
+        0.020159
+      ],
+      "requested_tcp_z": 0.14,
+      "measured_tcp_z": 0.14137,
+      "pick": "Picked and lifted banana.",
+      "pick_estimate": [
+        0.389974,
+        -0.060774,
+        0.020159
+      ],
+      "z_before": 0.020159,
+      "z_after": 0.120409,
+      "lift_mm": 100.25
+    }
+  }
+}

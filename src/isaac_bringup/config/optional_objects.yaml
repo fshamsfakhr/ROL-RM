@@ -1,0 +1,14 @@
+# Copy one indented entry under objects in bringup.yaml, then relaunch.
+# Try one at a time so tall objects leave a clear view of smaller ones.
+objects:
+  banana:
+    xy_m: [0.4, -0.06]
+    physics: {mass_kg: 0.24}
+  MustardBottle:
+    tracking: {aliases: [mustard, bottle]}
+    xy_m: [0.53, -0.085]
+    physics: {mass_kg: 0.24}
+  sugarbox:
+    tracking: {aliases: [sugar, box], detector_classes: [paper box of sugar]}
+    xy_m: [0.3, -0.1]
+    physics: {mass_kg: 0.24}

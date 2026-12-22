@@ -1,0 +1,16 @@
+# RealSense housing pose relative to fr3_hand. Quaternions are ordered X, Y, Z, W.
+# The bracket seats the housing clear of link 6 throughout wrist rotation.
+# Aim at the rim center with the vertical TCP at the normal 0.140 m hover.
+optimal: &optimal
+  translation_m: [-0.120, 0.0, -0.016]
+  quaternion_xyzw: [0.0, -0.454566784615164, 0.0, 0.890712657552721]
+
+optimal2:
+  primary: *optimal
+  # Seat the D455 mounting plate against the +X side of the hand.
+  # Tilt 13.87 degrees inward from hand +Z toward the cup body, 45 mm below
+  # the rim at normal hover. The wider lower lens also frames the handle.
+  lower:
+    translation_m: [0.040903843, 0.0, 0.029]
+    quaternion_xyzw: [0.61653255177, 0.0, 0.78732941810, 0.0]
+    horizontal_fov_deg: 55.53

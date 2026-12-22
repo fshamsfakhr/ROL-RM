@@ -76,7 +76,7 @@ def main():
     shell = 'source /opt/ros/jazzy/setup.bash; if [ -f install/setup.bash ]; then source install/setup.bash; fi; env -0'
     result = subprocess.run(["bash", "-c", shell], cwd=ROOT, check=True, capture_output=True)
     environment = dict(item.split("=", 1) for item in result.stdout.decode().split("\0") if "=" in item)
-    local = [ROOT / "src/fr3_isaac/scripts"]
+    local = [ROOT / "install/isaac_bringup/lib"]
     runtime_paths = list(dict.fromkeys([str(p) for p in local] +
                                       environment.get("PYTHONPATH", "").split(os.pathsep)))
     environment["PYTHONPATH"] = os.pathsep.join(p for p in runtime_paths if p)

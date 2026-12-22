@@ -1,0 +1,124 @@
+{
+  "simulator": "NVIDIA Isaac Sim 6.1.0",
+  "robot": "Franka FR3",
+  "preset": "optimal",
+  "action": "/object_tracking",
+  "pick": true,
+  "camera": {
+    "hand_translation_mm": [
+      -120,
+      0,
+      -16
+    ],
+    "tilt_from_vertical_deg": 35.926,
+    "hover_target_pixel": [
+      320,
+      240
+    ],
+    "resolution": [
+      640,
+      480
+    ],
+    "intrinsics_unchanged": true
+  },
+  "mass_kg": {
+    "camera": 0.103,
+    "bracket": 0.04839,
+    "hand_with_mount": 0.88139
+  },
+  "lift": "An independent observer measured the change in object centre height one second after the action returned.",
+  "contact_check": "PhysX contact reports for the housing and bracket. The first run also registered contact between the released sugar box and base, and between the fingers and island during the banana grasp.",
+  "robot_check": "Minimum distances between visual triangle meshes using the measured transforms sampled every 120 physics steps.",
+  "scene_check": "Lower bounds from boxes enclosing the housing, bracket hulls, plate and objects at sampled poses. Scene and TCP timestamps were paired within 50 ms.",
+  "scope": "These results cover the recorded trajectories and scene. The model omits cable routing and bolt preload.",
+  "runs": [
+    {
+      "description": "Consecutive goals. The orange request was cancelled because it targeted the displaced apple.",
+      "pickups": [
+        {
+          "object": "sugarbox",
+          "outcome": "lifted",
+          "lift_mm": 99.37
+        },
+        {
+          "object": "apple",
+          "outcome": "lifted",
+          "lift_mm": 100.44
+        },
+        {
+          "object": "banana",
+          "outcome": "lifted",
+          "lift_mm": 100.16
+        },
+        {
+          "object": "MustardBottle",
+          "outcome": "lifted",
+          "lift_mm": 99.89
+        },
+        {
+          "object": "soap",
+          "outcome": "lifted",
+          "lift_mm": 98.99
+        },
+        {
+          "object": "cup",
+          "outcome": "lifted",
+          "lift_mm": 100.32
+        },
+        {
+          "object": "orange",
+          "outcome": "Object tracking canceled.",
+          "lift_mm": 0.0
+        }
+      ],
+      "mount_contacts": [],
+      "robot_samples": 976,
+      "minimum_robot_gap_mm": {
+        "link_5_camera": 10.839,
+        "link_5_bracket": 10.886,
+        "link_6_camera": 23.515,
+        "link_6_bracket": 20.259
+      },
+      "scene_samples": 2248,
+      "minimum_scene_gap_bound_mm": {
+        "plate": 103.38,
+        "red_apple": 40.28,
+        "orange_fruit": 56.42,
+        "tea_cup": 51.83,
+        "soap_dispenser": 74.82,
+        "banana": 61.22,
+        "MustardBottle": 57.64,
+        "sugarbox": 70.2
+      }
+    },
+    {
+      "description": "Orange in a fresh scene with the same settings.",
+      "pickups": [
+        {
+          "object": "orange",
+          "outcome": "lifted",
+          "lift_mm": 99.42
+        }
+      ],
+      "mount_contacts": [],
+      "robot_samples": 299,
+      "minimum_robot_gap_mm": {
+        "link_5_camera": 24.397,
+        "link_5_bracket": 22.348,
+        "link_6_camera": 23.583,
+        "link_6_bracket": 20.259
+      },
+      "scene_samples": 713,
+      "minimum_scene_gap_bound_mm": {
+        "plate": 139.39,
+        "red_apple": 187.97,
+        "orange_fruit": 35.81,
+        "tea_cup": 206.42,
+        "soap_dispenser": 320.3,
+        "banana": 150.17,
+        "MustardBottle": 247.16,
+        "sugarbox": 45.59
+      }
+    }
+  ]
+}

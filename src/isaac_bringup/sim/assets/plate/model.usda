@@ -1,0 +1,65 @@
+#usda 1.0
+(
+    defaultPrim = "plate"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Mesh "plate" (
+    prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI", "PhysxTriangleMeshCollisionAPI", "PhysicsMeshCollisionAPI"]
+)
+{
+    float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+    int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+    int[] faceVertexIndices = [0, 1, 3, 2, 4, 6, 7, 5, 6, 2, 3, 7, 4, 5, 1, 0, 4, 0, 2, 6, 5, 7, 3, 1]
+    rel material:binding = </plate/Checker>
+    normal3f[] normals = [(0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, -1, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0)] (
+        interpolation = "faceVarying"
+    )
+    uniform token physics:approximation = "none"
+    bool physics:collisionEnabled = 1
+    point3f[] points = [(-0.5, -0.5, 0.5), (0.5, -0.5, 0.5), (-0.5, 0.5, 0.5), (0.5, 0.5, 0.5), (-0.5, -0.5, -0.5), (0.5, -0.5, -0.5), (-0.5, 0.5, -0.5), (0.5, 0.5, -0.5)]
+    texCoord2f[] primvars:checkerUV = [(0, 0), (6, 0), (6, 7), (0, 7), (0, 0), (0, 7), (6, 7), (6, 0), (0, 0), (0, 0.2), (6, 0.2), (6, 0), (0, 0), (6, 0), (6, 0.2), (0, 0.2), (0, 0), (0, 0.2), (7, 0.2), (7, 0), (0, 0), (7, 0), (7, 0.2), (0, 0.2)] (
+        interpolation = "faceVarying"
+    )
+    color3f[] primvars:displayColor = [(0.4, 0.4, 0.4)] (
+        interpolation = "constant"
+    )
+    texCoord2f[] primvars:st = [(0, 0), (1, 0), (1, 1), (0, 1), (1, 0), (1, 1), (0, 1), (0, 0), (0, 1), (0, 0), (1, 0), (1, 1), (0, 0), (1, 0), (1, 1), (0, 1), (0, 0), (1, 0), (1, 1), (0, 1), (1, 0), (1, 1), (0, 1), (0, 0)] (
+        interpolation = "faceVarying"
+    )
+    uniform token subdivisionScheme = "none"
+
+    def Material "Checker"
+    {
+        token outputs:surface.connect = </plate/Checker/Shader.outputs:surface>
+
+        def Shader "Shader"
+        {
+            uniform token info:id = "UsdPreviewSurface"
+            color3f inputs:diffuseColor = (0.5, 0.5, 0.5)
+            color3f inputs:diffuseColor.connect = </plate/Checker/Texture.outputs:rgb>
+            float inputs:metallic = 0
+            float inputs:roughness = 0.72
+            token outputs:surface
+        }
+
+        def Shader "UV"
+        {
+            uniform token info:id = "UsdPrimvarReader_float2"
+            token inputs:varname = "checkerUV"
+            float2 outputs:result
+        }
+
+        def Shader "Texture"
+        {
+            uniform token info:id = "UsdUVTexture"
+            asset inputs:file = @textures/checker.png@
+            token inputs:sourceColorSpace = "sRGB"
+            float2 inputs:st.connect = </plate/Checker/UV.outputs:result>
+            token inputs:wrapS = "repeat"
+            token inputs:wrapT = "repeat"
+            float3 outputs:rgb
+        }
+    }
+}

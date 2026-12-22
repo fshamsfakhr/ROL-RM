@@ -1,11 +1,14 @@
-# Object name or alias. An empty name selects the configured default.
+# A configured name or alias, or an exact class in the loaded YOLO model.
 string object
-# Grasp and lift after the arm reaches hover.
+# Grasp and lift after hover. Requires a calibrated object and a robot.
 bool pick
 ---
 bool success
 string message
+# A 2D-only result has no metric position.
+bool has_position
 geometry_msgs/PointStamped position
+vision_msgs/Detection2DArray detections
 ---
 string stage
 geometry_msgs/PointStamped position

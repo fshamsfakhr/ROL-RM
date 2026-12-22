@@ -3,7 +3,8 @@ object_tracking:
     image_topic: /fr3_realsense_camera/color/image_raw
     camera_info_topic: /fr3_realsense_camera/color/camera_info
     world_frame: world
-    weights: ''  # Defaults to $YOLO_ROOT/checkpoints/yolo26s.pt.
+    object_config: ''  # Defaults to the packaged tabletop_objects.yaml.
+    weights: ''  # Defaults to $YOLO_ROOT/checkpoints/yoloe-26s-seg.pt.
     confidence: 0.30
     display: true
     track_timeout_s: 240.0

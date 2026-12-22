@@ -15,4 +15,5 @@ ament_target_dependencies(pointcloud_range_filter rclcpp rcl_interfaces sensor_m
 
 install(TARGETS pointcloud_range_filter DESTINATION lib/${PROJECT_NAME})
 install(DIRECTORY launch rviz DESTINATION share/${PROJECT_NAME})
+install(FILES README.md DESTINATION share/${PROJECT_NAME})
 ament_package()

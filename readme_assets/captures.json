@@ -129,6 +129,81 @@
       ],
       "selected_detection_score": 0.96,
       "grasp_closeup_stamp_s": 20.935
+    },
+    "banana": {
+      "action_result": "Picked and lifted banana.",
+      "estimated_resting_centre_world_m": [
+        0.389569,
+        -0.061391,
+        0.020159
+      ],
+      "observed_vertical_displacement_m": 0.100206,
+      "initial_yaw_deg": 32.0,
+      "overview_stamps_s": {
+        "approach": 14.568,
+        "align": 17.902,
+        "close": 21.852,
+        "lift": 23.252
+      },
+      "overview_crop": "Full 1280 x 864 frame",
+      "wrist_stamp_s": 13.885,
+      "selected_detection_score": 0.931,
+      "grasp_closeup_stamp_s": 23.218,
+      "closeup_camera": {
+        "eye_world_m": [
+          0.245,
+          0.3,
+          0.34
+        ],
+        "look_at_world_m": [
+          0.38,
+          -0.06,
+          0.068
+        ],
+        "focal_length_mm": 28,
+        "render_pixels": [
+          960,
+          650
+        ]
+      }
+    },
+    "MustardBottle": {
+      "action_result": "Picked and lifted MustardBottle.",
+      "estimated_resting_centre_world_m": [
+        0.530552,
+        -0.084583,
+        0.097528
+      ],
+      "observed_vertical_displacement_m": 0.100002,
+      "overview_stamps_s": {
+        "approach": 18.552,
+        "align": 23.285,
+        "close": 27.052,
+        "lift": 28.485
+      },
+      "overview_crop": "Full 1280 x 864 frame",
+      "wrist_stamp_s": 18.168,
+      "selected_detection_score": 0.664,
+      "detector": "YOLOE-26s-seg",
+      "prompt": "mustard bottle",
+      "grasp_closeup_stamp_s": 28.685,
+      "closeup_camera": {
+        "eye_world_m": [
+          0.206,
+          0.19,
+          0.39
+        ],
+        "look_at_world_m": [
+          0.53,
+          -0.085,
+          0.184
+        ],
+        "focal_length_mm": 27,
+        "render_pixels": [
+          960,
+          650
+        ]
+      }
     }
   },
   "isaac_build": "6.1.0-rc.26+release.49347.2d230af4.gl",
