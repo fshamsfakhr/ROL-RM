@@ -56,10 +56,20 @@ array contains the boxes from the frame that supplied the position, or the final
 frame for a 2D goal. Use `track_2d` for continuous observation without robot motion,
 even for labels with a profile.
 
-For motion targets, `/<object>/position` publishes the resting centre in world
-metres. Asymmetric objects also publish `/<object>/pose` as a
-`geometry_msgs/PoseStamped` with the fitted yaw about world Z. Topic names use
-the object key, so `apple` publishes under `/red_apple`.
+### Live object pose
+
+For calibrated targets, `/<object>/position` and `/object_tracking/boxes_3d`
+share the same world-frame centre in metres. The box uses
+`vision_msgs/msg/BoundingBox3DArray`. Asymmetric models also publish
+`/<object>/pose` as a `geometry_msgs/msg/PoseStamped`. Topic names use the
+object key, so `apple` publishes under `/red_apple`.
+
+The box follows the **Average** RGB position and fitted yaw. It holds that
+estimate through occlusion and descent. After both fingers confirm contact,
+each measured tool pose updates the box, including after the action finishes.
+The estimate accounts for unequal finger travel. Release, lost contact, a
+simulation reset or a new accepted goal clears the box. The action result
+keeps the resting position. Use the live topics to follow the lift.
 
 ## Model geometry and overrides
 

@@ -6,6 +6,7 @@ import time
 import traceback
 
 from .config import load_settings, package_root
+from .scene.overlay import EstimateOverlay
 from .scene.stage import open_scene
 from .scene.telemetry import SceneTelemetry
 from .startup import ControllerSession, TargetFollower, move_home
@@ -18,6 +19,7 @@ class Runtime:
         self.command = str(Path(sys.argv[0]).absolute())
         self.session = ControllerSession(self.settings)
         self.stage = self.follower = self.telemetry = self.subscription = None
+        self.overlay = None
         self.restart = self.stopping = False
 
     def stop(self, *_):
@@ -28,8 +30,12 @@ class Runtime:
         if self.args.controller == "cartesian":
             await move_home(stage, self.command)
             self.follower = TargetFollower(stage, controller, **self.settings["target_following"])
+            self.overlay = EstimateOverlay(self.follower.node)
 
     def detach(self):
+        if self.overlay is not None:
+            self.overlay.close()
+            self.overlay = None
         if self.follower is not None:
             self.follower.close()
             self.follower = None
@@ -73,6 +79,13 @@ class Runtime:
                     self.telemetry.update()
                 if self.follower:
                     self.follower.update()
+                    if self.overlay is not None:
+                        try:
+                            self.overlay.update()
+                        except Exception as exc:
+                            self.follower.node.get_logger().warning(f"Estimate overlay disabled: {exc}")
+                            self.overlay.close()
+                            self.overlay = None
             if ready_at and self.args.run_seconds and time.monotonic() - ready_at >= self.args.run_seconds:
                 break
 

@@ -88,7 +88,13 @@ for the STEP file and optical alignment.
 | `/target_following/target_pose` | Requested handle pose in world. The TCP settles 2 cm behind it along the tool axis. |
 | `/fr3/cartesian_impedance/current_pose` | Measured TCP pose |
 | `/fr3/grasp/<name>`, `/fr3/release` | `std_srvs/Trigger` services for simulated contact and release |
+| `/object_tracking/boxes_3d` | Estimated object box through tracking, grasp and lift. An empty array hides it. |
+| `/fr3/grasp_ended` | `std_msgs/Empty` event when the gripper releases the object or loses contact. |
 | `/fr3/object_names`, `/fr3/object_box_poses`, `/fr3/object_poses`, `/fr3/object_dimensions` | Simulator references for evaluation |
+
+The turquoise wireframe and white centre dot belong to the viewport. They stay
+out of the camera images and physics simulation. The overlay also works with
+`display:=false`, which hides the separate wrist RGB window.
 
 During pickup, the hand stays vertical and rotates about the world Z axis.
 The simulation checks contacts on both fingers and uses USD mass and bounds

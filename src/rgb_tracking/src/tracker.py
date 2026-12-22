@@ -15,7 +15,7 @@ from .detector import DEFAULT_WEIGHTS, ObjectDetector
 from .masks import distinct_masks
 from .preview import desktop_window, draw_box
 
-IMAGE_QOS = QoSProfile(depth=1, reliability=ReliabilityPolicy.BEST_EFFORT)
+SENSOR_QOS = QoSProfile(depth=1, reliability=ReliabilityPolicy.BEST_EFFORT)
 
 
 def detections(image, boxes):
@@ -46,7 +46,7 @@ class ImageTracker(Node):
         self.bridge = CvBridge()
         self.detector = self.window = None
         self.output = self.create_publisher(Detection2DArray, "~/detections", 1)
-        self.create_subscription(Image, self.topic, self.image, IMAGE_QOS)
+        self.create_subscription(Image, self.topic, self.image, SENSOR_QOS)
 
     def parameter(self, name, default):
         return self.declare_parameter(name, default).value

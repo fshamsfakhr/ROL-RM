@@ -3,12 +3,13 @@
 import time
 
 import numpy as np
-from geometry_msgs.msg import PointStamped, PoseStamped
+from geometry_msgs.msg import PoseStamped
 from std_msgs.msg import Empty
 from std_srvs.srv import Trigger
 
 from .pickup import (LIFT_HEIGHT, LIFT_PEAK_SPEED, ToolMove, advance_move, marker_position,
                      orientation, position, start_pick, start_tracking)
+from .tracked_pose import TrackedPose
 from .tracker import ImageTracker
 from .vision import POSITION_TTL_S, seconds
 
@@ -19,11 +20,9 @@ class ArmTracker(ImageTracker):
         self.last_tcp = 0.
         self.commands = self.create_publisher(PoseStamped, "/target_following/set_target", 1)
         self.create_subscription(PoseStamped, "/target_following/target_pose", self.on_marker, 1)
-        self.positions = {k: self.create_publisher(PointStamped, f"/{k}/position", 1) for k in self.profiles}
-        self.poses = {k: self.create_publisher(PoseStamped, f"/{k}/pose", 1)
-                      for k, profile in self.profiles.items() if profile.asymmetric}
         self.create_subscription(Empty, "/target_following/manual_override", self.on_manual_override, 1)
         self.create_subscription(PoseStamped, "/fr3/cartesian_impedance/current_pose", self.on_tcp, 1)
+        self.estimates = TrackedPose(self)
         self.release = self.create_client(Trigger, "/fr3/release")
         self.grasps = {name: self.create_client(Trigger, f"/fr3/grasp/{name}") for name in self.profiles}
 
@@ -37,6 +36,7 @@ class ArmTracker(ImageTracker):
             self.job.last_command, self.job.phase = 0., "manual"  # Respect the operator's new target.
 
     def on_tcp(self, message):
+        self.estimates.update(message)
         self.tcp, self.last_tcp = message, time.monotonic()
         self.actual = marker_position(message.pose, self.workspace.marker_offset_m)
 
@@ -77,7 +77,6 @@ class ArmTracker(ImageTracker):
         if job.phase in ("retracting", "orienting", "aligning", "descending", "lifting"):
             advance_move(self, job)
             return
-
         client = self.release if job.phase == "opening" else self.grasps[job.target.name]
         if job.request is None and client.service_is_ready():
             job.request = client.call_async(Trigger.Request())
@@ -91,6 +90,7 @@ class ArmTracker(ImageTracker):
         if job.phase == "opening":
             start_tracking(self, job)
         elif job.phase == "grasping":
+            self.estimates.attach(self.tcp)
             self.move(job, "lifting", job.contact + [0., 0., LIFT_HEIGHT], LIFT_PEAK_SPEED)
         else:
             self.finish(job, f"Picked and lifted {job.target.name}.", success=True)

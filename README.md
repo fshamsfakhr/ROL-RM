@@ -32,6 +32,14 @@ ros2 action send_goal /object_tracking rgb_tracking/action/ObjectTracking \
 
 To pick up another object, replace `soap_dispenser` with its name or alias from [bringup.yaml](src/isaac_bringup/config/bringup.yaml). Omit `pick: true` to stop at hover.
 
+### Live 3D tracking in Isaac Sim
+
+The turquoise box follows the **Average** position in the RGB window and stays visible as the fingers close. Once both fingers make contact, the tracker uses measured wrist and finger motion to follow the object through the lift.
+
+<a href="readme_assets/banana/estimated-box.png"><img src="readme_assets/banana/estimated-box.png" width="32%" alt="Turquoise 3D box around the banana on the work surface"></a>
+<a href="readme_assets/banana/estimated-grasp.png"><img src="readme_assets/banana/estimated-grasp.png" width="32%" alt="FR3 fingers closing around the banana with the estimated box still visible"></a>
+<a href="readme_assets/banana/estimated-lift.png"><img src="readme_assets/banana/estimated-lift.png" width="32%" alt="The 3D box following the banana above the work surface after pickup"></a>
+
 ## Add an object in three steps
 
 Try a different shape from the [asset library](src/isaac_bringup/sim/assets/), such as a curved object or a rectangular carton. Copy its entry from [optional_objects.yaml](src/isaac_bringup/config/optional_objects.yaml) under `objects` in [bringup.yaml](src/isaac_bringup/config/bringup.yaml), then rebuild and relaunch.

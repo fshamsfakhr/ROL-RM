@@ -10,7 +10,7 @@ from sensor_msgs.msg import CameraInfo
 from std_msgs.msg import String
 from tf2_ros import Buffer, TransformException, TransformListener
 
-from .tracker import IMAGE_QOS
+from .tracker import SENSOR_QOS
 from .vision import seconds
 
 
@@ -20,7 +20,7 @@ class Camera:
         self.listener = TransformListener(self.tf, node)
         self.world_frame = world_frame
         self.info = None
-        node.create_subscription(CameraInfo, camera_info_topic, self.on_info, IMAGE_QOS)
+        node.create_subscription(CameraInfo, camera_info_topic, self.on_info, SENSOR_QOS)
 
     def on_info(self, msg):
         self.info = msg

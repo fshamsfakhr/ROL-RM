@@ -11,18 +11,18 @@ from .contacts import FingerContacts, Payload
 class Gripper:
     def __init__(self, controller, group, settings):
         from rclpy.task import Future
+        from std_msgs.msg import Empty
         from std_srvs.srv import Trigger
         from trajectory_msgs.msg import JointTrajectory, JointTrajectoryPoint
 
-        self.controller = controller
-        self.view = controller.view
+        self.controller, self.view = controller, controller.view
         meta = self.view.shared_metatype
         self.fingers = np.array([meta.dof_names.index(j) for j in FINGER_JOINTS])
         self.pending = self.held = None
         self.forces = {**settings["grasp_forces"], None: settings["robot"]["finger_max_force"]}
         self.payload = Payload(controller.robot_path, meta.link_names[controller.tcp])
-        self.Future = Future
-        self.Trajectory, self.Point = JointTrajectory, JointTrajectoryPoint
+        self.Future, self.Trajectory, self.Point = Future, JointTrajectory, JointTrajectoryPoint
+        self.ended = controller.node.create_publisher(Empty, NS + "/grasp_ended", 1)
         self.publisher = controller.node.create_publisher(
             JointTrajectory, NS + "/gripper_controller/joint_trajectory", 1)
         for name in self.forces:
@@ -35,8 +35,9 @@ class Gripper:
         return self.view.get_dof_positions()[0, self.fingers].astype(float)
 
     def _clear(self):
-        self.held = None
-        self.payload.mass = 0.
+        if self.held is not None and self.controller.context.ok():
+            self.ended.publish(self.ended.msg_type())
+        self.held, self.payload.mass = None, 0.
         self.contacts.reset()
 
     def _held_forces(self):
@@ -98,9 +99,8 @@ class Gripper:
         self._held_forces()
         if self.pending is None:
             return
-        positions = self._positions()
+        positions, name = self._positions(), self.target
         width = float(positions.sum())
-        name = self.target
         forces = self.contacts.forces(name) if name else []
         contact = min(forces, default=0.) > .2 and width > .001
         reached = contact if name else np.max(abs(positions - .04)) < .0005

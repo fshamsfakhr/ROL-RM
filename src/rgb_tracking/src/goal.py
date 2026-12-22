@@ -3,7 +3,7 @@
 import time
 
 import numpy as np
-from geometry_msgs.msg import PointStamped, PoseStamped
+from geometry_msgs.msg import PointStamped
 from rclpy.task import Future
 from vision_msgs.msg import Detection2DArray
 
@@ -23,12 +23,11 @@ class Goal:
         self.name = target.name if target else handle.request.object.strip()
         self.done = Future()
         self.stage("waiting", timeout)
-        self.contact = self.move = self.request = None
+        self.contact = self.move = self.request = self.estimate = None
         self.last_command = self.feedback_at = 0.
         self.track_id, self.streak = None, 0
         self.detections = Detection2DArray()
         self.message = PointStamped()
-        self.estimate = None
         if target:
             self.approach = ObjectApproach(target.tracking_plane_z, workspace.for_target(target), confidence)
             self.filter = PositionFilter(target, self.approach.ws)
@@ -37,11 +36,21 @@ class Goal:
     def stage(self, phase, timeout):
         self.phase, self.deadline = phase, time.monotonic() + timeout
 
-    def feedback(self, now):
+    def feedback(self, now, live):
         if not self.done.done() and now >= self.feedback_at:
             stage = self.approach.mode if self.phase == "tracking" else self.phase
-            self.handle.publish_feedback(ObjectTracking.Feedback(stage=stage, position=self.message))
+            self.handle.publish_feedback(ObjectTracking.Feedback(stage=stage, position=live or self.message))
             self.feedback_at = now + .5
+
+    def complete(self, success, canceled, message):
+        if canceled:
+            self.handle.canceled()
+        elif success:
+            self.handle.succeed()
+        else:
+            self.handle.abort()
+        self.done.set_result(ObjectTracking.Result(success=success, message=message, position=self.message,
+                            has_position=self.estimate is not None, detections=self.detections))
 
     def observe(self, node, message):
         frame, boxes, detections = node.detect(message)
@@ -65,7 +74,7 @@ class Goal:
             if control.full_hits >= 3 and np.linalg.norm(xyz[:2] - control.xy) > .035:
                 self.reset()  # A new object or a moved target needs a fresh approach.
             self.detections = detections
-            self.publish(node, message, stamp, xyz)
+            self.publish(node, message.header, xyz)
             check_clearance(self, node, message, box, boxes, xyz)
         if node.window:
             frame = draw_box(frame, box, label=self.name, min_label_y=46)
@@ -103,18 +112,9 @@ class Goal:
         self.detections = Detection2DArray()
         self.message = PointStamped()
 
-    def publish(self, node, message, stamp, xyz):
-        self.estimate, self.yaw = (stamp, xyz), self.filter.yaw
+    def publish(self, node, header, xyz):
+        self.estimate, self.yaw = (seconds(header), xyz), self.filter.yaw
         self.samples += 1
         self.mean += (xyz - self.mean) / self.samples
         self.approach.refine_center(xyz[:2])
-        self.message.header.stamp, self.message.header.frame_id = message.header.stamp, node.world
-        p = self.message.point
-        p.x, p.y, p.z = map(float, xyz)
-        node.positions[self.name].publish(self.message)
-        if self.target.asymmetric:
-            pose = PoseStamped(header=self.message.header)
-            pose.pose.position = p
-            q = pose.pose.orientation
-            q.z, q.w = map(float, (np.sin(self.yaw / 2), np.cos(self.yaw / 2)))
-            node.poses[self.name].publish(pose)
+        self.message = node.estimates.observe(self.name, header.stamp, self.mean, self.yaw)

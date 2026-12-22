@@ -25,7 +25,7 @@ class TrackingNode(ArmTracker):
             raise ValueError("track_timeout_s must be finite and greater than zero.")
         self.world = self.parameter("world_frame", "world")
         info = self.parameter("camera_info_topic", "") or self.topic.rpartition("/")[0] + "/camera_info"
-        self.job, self.busy = None, False
+        self.job, self.busy, self.estimates = None, False, None
         if self.profiles:
             self.camera = Camera(self, info, self.world)
             self.reference = ObjectGroundTruth(self, world_frame=self.world) if self.display else None
@@ -45,6 +45,8 @@ class TrackingNode(ArmTracker):
             reason = "No feasible grasp height" if profile else "No motion profile. Check aliases and startup warnings"
             self.get_logger().warning(f"Pick rejected for {name!r}. {reason}.")
             return GoalResponse.REJECT
+        if self.estimates:
+            self.estimates.clear()
         self.busy = True
         return GoalResponse.ACCEPT
 
@@ -70,15 +72,10 @@ class TrackingNode(ArmTracker):
     def finish(self, job, message, *, success=False, canceled=False):
         if not success:
             self.halt(job)
+            if self.estimates and self.estimates.in_tool is None:
+                self.estimates.clear()
         self.close_window()
-        if canceled:
-            job.handle.canceled()
-        elif success:
-            job.handle.succeed()
-        else:
-            job.handle.abort()
-        job.done.set_result(ObjectTracking.Result(success=success, message=message, position=job.message,
-                            has_position=job.estimate is not None, detections=job.detections))
+        job.complete(success, canceled, message)
         (self.get_logger().info if success or canceled else self.get_logger().error)(message)
 
     def image(self, message):
@@ -109,7 +106,7 @@ class TrackingNode(ArmTracker):
                 raise RuntimeError(f"Timed out during {job.phase} for {job.name}.")
             if job.target:
                 self.advance(job, now)
-            job.feedback(now)
+            job.feedback(now, self.estimates.point if job.target else None)
         except Exception as error:
             self.finish(job, str(error))
 

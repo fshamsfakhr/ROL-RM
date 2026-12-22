@@ -48,3 +48,9 @@ For both fits, **centre Z = surface Z + half the model height**. The tracker req
 The [grasp planner](../src/rgb_tracking/src/grasps.py) checks opposing surfaces against the FR3’s 80 mm opening, allowing up to 77 mm for the object. For round profiles it searches down from the top for accessible side walls. For other shapes it tests different closing angles and offsets, so a banana can be grasped across the curved body even when its bounding-box centre lies in empty space.
 
 The arm clears the tallest configured model during travel. At hover it aligns the fingers, descends under Cartesian impedance control and closes the gripper. Isaac checks contact on both fingers before the 100 mm lift. The [action result](../src/rgb_tracking/action/ObjectTracking.action) describes the resting position. The image-based clearance check can miss hidden obstacles. Porting pickup to another robot requires its hand geometry, reach limits, controller and gripper interfaces.
+
+### Tracking through pickup
+
+The white dot at the centre of the viewport box follows the running mean of accepted RGB positions. The box uses the scaled model dimensions and fitted yaw. For round objects it covers the fitted body, excluding features such as handles whose direction is unknown.
+
+The object stays at its estimated resting pose while the hand descends. Once both fingers confirm contact, the tracker records the object's position and orientation relative to the tool centre point (TCP). Each measured TCP pose then moves and rotates the box. The midpoint between the FR3 fingers can shift under load, so the tracker adds half the difference between the two finger joint positions along the tool's Y axis. Slip or rotation inside the grasp can still cause error.
